@@ -1,0 +1,352 @@
+<!-- htmlhint tagname-lowercase:false -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Floating Controls Interaction</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --fabric-base: #f8dce5;
+        --fabric-highlight: rgba(255, 255, 255, 0.6);
+        --fabric-shadow: rgba(222, 155, 177, 0.55);
+        --icon-surface: #ffffff;
+        --icon-shadow: rgba(191, 130, 150, 0.35);
+        --accent: #ef4372;
+        --muted: #f04a75;
+        --hand-base: #f4c7ae;
+        --hand-shadow: #d99d79;
+        --hand-highlight: rgba(255, 237, 224, 0.85);
+        --slider-track: rgba(255, 255, 255, 0.55);
+        --slider-active: #ffd97a;
+        --slider-shadow: rgba(211, 140, 83, 0.3);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top left, #ffffff 0%, #f7e3eb 40%, #f2d1df 100%);
+        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .scene {
+        position: relative;
+        width: min(88vw, 820px);
+        aspect-ratio: 1.4 / 1;
+        border-radius: 28px;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.9) 0%, transparent 55%),
+          radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.7) 0%, transparent 45%),
+          repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0 16px, rgba(241, 200, 211, 0.12) 16px 32px),
+          var(--fabric-base);
+        overflow: hidden;
+        box-shadow:
+          0 38px 68px rgba(211, 135, 168, 0.38),
+          inset 0 0 45px rgba(255, 255, 255, 0.15);
+        padding: 4rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .controls {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: grid;
+        place-items: center;
+      }
+
+      .control-card {
+        position: absolute;
+        background: var(--icon-surface);
+        border-radius: 26px;
+        padding: 1.8rem;
+        box-shadow:
+          0 28px 38px var(--icon-shadow),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+        display: flex;
+        flex-direction: column;
+        gap: 1.6rem;
+        width: clamp(220px, 30vw, 260px);
+        transform: rotate(-6deg) translateY(-14px);
+      }
+
+      .control-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(120deg, rgba(255, 255, 255, 0.6), transparent 60%);
+        pointer-events: none;
+        mix-blend-mode: screen;
+      }
+
+      .icon {
+        position: relative;
+        width: 78px;
+        height: 78px;
+        border-radius: 24px;
+        background: linear-gradient(145deg, #ffeaf1, #ffffff);
+        display: grid;
+        place-items: center;
+        box-shadow:
+          0 18px 42px rgba(218, 131, 162, 0.32),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+      }
+
+      .icon::before {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        border-radius: 18px;
+        background: linear-gradient(160deg, #fff0f4, #ffd5e3);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+      }
+
+      .icon svg {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        z-index: 1;
+      }
+
+      .icon svg path,
+      .icon svg rect,
+      .icon svg polygon,
+      .icon svg line {
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .icon svg path.fill {
+        fill: rgba(240, 74, 117, 0.2);
+        stroke: none;
+      }
+
+      .slider {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.4rem;
+        padding: 1.2rem 1.4rem;
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 239, 246, 0.6));
+        box-shadow:
+          0 18px 32px rgba(211, 140, 83, 0.25),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+      }
+
+      .slider-label {
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: rgba(94, 63, 75, 0.78);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+      }
+
+      .slider-track {
+        position: relative;
+        flex: 1;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--slider-track);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+      }
+
+      .slider-track::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #ffe9b9, #ffd071, #ffc44d);
+      }
+
+      .slider-thumb {
+        position: absolute;
+        top: 50%;
+        right: -10px;
+        transform: translate(50%, -50%);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #ffe4b8, #ffb75e);
+        box-shadow:
+          0 12px 22px rgba(244, 169, 71, 0.4),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+      }
+
+      .slider-thumb::after {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+      }
+
+      .slider-peak {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: rgba(94, 63, 75, 0.6);
+        text-transform: uppercase;
+      }
+
+      .hand {
+        position: absolute;
+        right: clamp(6%, 11vw, 14%);
+        bottom: 18%;
+        width: clamp(260px, 32vw, 360px);
+        transform: rotate(18deg);
+        filter: drop-shadow(0 28px 46px rgba(198, 118, 102, 0.4));
+      }
+
+      .hand svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .hand-glow {
+        position: absolute;
+        inset: 16% 10% auto auto;
+        width: clamp(120px, 18vw, 180px);
+        aspect-ratio: 1;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 70%);
+        transform: translate(30%, -36%);
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+
+      .depth-shadow {
+        position: absolute;
+        inset: auto 12% 8% 12%;
+        height: 32px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, rgba(137, 73, 79, 0.35), transparent 70%);
+        filter: blur(8px);
+        opacity: 0.6;
+      }
+
+      @media (max-width: 680px) {
+        .scene {
+          padding: 2.6rem;
+          aspect-ratio: 1 / 1.2;
+        }
+
+        .control-card {
+          padding: 1.4rem;
+          gap: 1.2rem;
+          width: clamp(200px, 70vw, 260px);
+        }
+
+        .hand {
+          width: clamp(220px, 48vw, 280px);
+          right: clamp(2%, 4vw, 8%);
+          bottom: 16%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="scene" aria-label="Top view of a hand adjusting floating smartphone controls">
+      <div class="depth-shadow"></div>
+      <section class="controls" aria-hidden="true">
+        <div class="control-card">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="img">
+              <g transform="translate(6 6)">
+                <path d="M18 16 L28 10 L28 36 L18 30 L10 30 L10 16 Z" class="fill"></path>
+                <path d="M18 16 L28 10 L28 36 L18 30 L10 30 L10 16 Z"></path>
+                <line x1="33" y1="13" x2="45" y2="35"></line>
+                <line x1="33" y1="35" x2="45" y2="13"></line>
+                <path d="M38 8 Q46 16 46 26 Q46 36 38 44" stroke-opacity="0.65"></path>
+                <path d="M34 12 Q42 18 42 26 Q42 34 34 40" stroke-opacity="0.4"></path>
+              </g>
+            </svg>
+          </div>
+          <div class="slider">
+            <span class="slider-label">Brightness</span>
+            <div class="slider-track">
+              <span class="slider-thumb" aria-hidden="true"></span>
+            </div>
+            <span class="slider-peak">100%</span>
+          </div>
+        </div>
+        <span class="hand-glow"></span>
+        <figure class="hand" aria-hidden="true">
+          <svg viewBox="0 0 420 420">
+            <defs>
+              <linearGradient id="skinGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f8d9c5" />
+                <stop offset="60%" stop-color="#f4c7ae" />
+                <stop offset="100%" stop-color="#da9f7b" />
+              </linearGradient>
+              <radialGradient id="knuckleGlow" cx="50%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="rgba(255, 240, 232, 0.9)" />
+                <stop offset="100%" stop-color="rgba(255, 240, 232, 0)" />
+              </radialGradient>
+            </defs>
+            <path
+              d="M153 40 C165 30 183 28 197 38 C205 44 210 54 211 65 L212 96 L212 162 C212 166 217 164 219 162 C230 154 248 151 261 158 C273 164 280 178 278 192 L268 266 C267 275 277 284 286 284 C296 285 304 292 305 301 C306 309 301 317 293 320 L252 336 C243 339 238 349 241 358 C245 370 239 383 227 387 L180 402 C145 414 110 393 100 357 L62 219 C55 194 64 168 85 153 L116 132 C120 129 122 124 121 119 L109 62 C106 48 114 34 128 30 L138 28 C144 27 149 25 153 40 Z"
+              fill="url(#skinGradient)"
+              stroke="rgba(203, 133, 102, 0.55)"
+              stroke-width="6"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              d="M220 266 C229 253 249 247 263 254 C279 262 280 286 264 300 C253 310 229 314 222 297"
+              fill="none"
+              stroke="rgba(203, 133, 102, 0.55)"
+              stroke-width="6"
+              stroke-linecap="round"
+            ></path>
+            <path
+              d="M190 152 C204 145 218 143 233 148"
+              fill="none"
+              stroke="rgba(203, 133, 102, 0.4)"
+              stroke-width="6"
+              stroke-linecap="round"
+            ></path>
+            <path
+              d="M164 210 C183 202 206 205 224 217"
+              fill="none"
+              stroke="rgba(203, 133, 102, 0.45)"
+              stroke-width="6"
+              stroke-linecap="round"
+            ></path>
+            <path
+              d="M108 166 C120 159 135 160 146 171"
+              fill="none"
+              stroke="rgba(203, 133, 102, 0.4)"
+              stroke-width="6"
+              stroke-linecap="round"
+            ></path>
+            <path
+              d="M156 120 C169 112 185 110 199 116"
+              fill="none"
+              stroke="rgba(203, 133, 102, 0.35)"
+              stroke-width="6"
+              stroke-linecap="round"
+            ></path>
+            <ellipse cx="212" cy="120" rx="68" ry="40" fill="url(#knuckleGlow)" opacity="0.55"></ellipse>
+            <ellipse cx="172" cy="220" rx="52" ry="36" fill="url(#knuckleGlow)" opacity="0.32"></ellipse>
+          </svg>
+        </figure>
+      </section>
+    </main>
+  </body>
+</html>
